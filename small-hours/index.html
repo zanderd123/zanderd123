@@ -1,0 +1,174 @@
+<title>Small Hours</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, quiet and cozy: a night street seen from across the road
+   IDEA the page is the night itself: dusk at the top, dawn at the bottom
+   PICTURE the prototype A street render, full bleed, then three phones playing the real animations
+   COLOUR night navy ground, lamplight amber accent, brick red support, cream ink
+   TYPE Fraunces display + Inter text
+   LAYOUT hero image full width with title in the sky corner; prototypes as three phone columns (stack under 760px) */
+:root{color-scheme:dark;--bg:#0d1030;--deep:#080a20;--ink:#f4ead8;--mute:#b8b2c8;--amber:#ffc37a;--brick:#c4644a;--line:rgba(255,230,190,.14);--panel:rgba(255,255,255,.04)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(40px,6vw,64px)}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
+h3{font-size:22px}
+p{margin:0 0 12px}
+a{color:var(--amber)}
+.hero{position:relative;background:#0b0e2a}
+.hero img{display:block;width:100%;height:auto;min-height:340px;object-fit:cover}
+.hero .t{position:absolute;left:max(5vw,16px);top:clamp(16px,4vw,48px);max-width:520px}
+.hero .t p{font-size:17px;color:#e8dcc8;margin-top:10px;max-width:440px}
+@media(max-width:700px){.hero .t{position:static;padding:24px max(5vw,16px) 0}.hero img{min-height:0}}
+.lede{font-size:18px;color:var(--mute);max-width:720px}
+.protos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+@media(max-width:860px){.protos{grid-template-columns:minmax(0,1fr)}}
+.proto{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.phone{border-radius:28px;overflow:hidden;border:6px solid #1d1f38;background:#000;aspect-ratio:390/844;width:min(100%,300px);margin:0 auto}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.tag{font-size:13px;color:var(--amber);font-weight:600}
+.proto ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.proto li{margin-bottom:4px}
+.btn{display:inline-block;text-align:center;background:var(--amber);color:#2a1a10;text-decoration:none;font-weight:600;border-radius:999px;padding:11px 18px;margin-top:auto}
+.btn:hover{filter:brightness(1.08)}
+.reel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory;margin-top:20px}
+.reel figure{margin:0;scroll-snap-align:start}
+.reel img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+.reel figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.4}
+.reel figcaption b{display:block;color:var(--ink);font-family:Fraunces,serif;font-size:16px;font-weight:600}
+.dawn{background:linear-gradient(#0d1030,#2a2f62 55%,#6a5a8a)}
+.arch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:20px}
+.mod{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(8,10,32,.5)}
+.mod code{color:var(--amber);font-size:14px;overflow-wrap:anywhere}
+.mod p{font-size:14.5px;color:var(--mute);margin:6px 0 0}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+@media(max-width:760px){.qs{grid-template-columns:minmax(0,1fr)}}
+.q{background:rgba(255,240,220,.06);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.q h3{font-size:19px;margin-bottom:6px}
+.q p{font-size:15px;color:var(--mute);margin:0}
+.end{background:#f3c9a0;color:#2a1a20}
+.end h2{color:#2a1a20}
+.end code{background:rgba(0,0,0,.08);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+</style>
+
+<header class="hero">
+  <img src="storyboard/frames/hero-a.jpg" alt="Three apartment buildings at night with warm and cool lit windows, silhouettes of residents inside">
+  <div class="t">
+    <h1>Small Hours</h1>
+    <p>A passive, cozy people-watching game. One street, one night, a few dozen lives. Tap a glowing window and keep someone company until dawn.</p>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Three prototypes, one engine</h2>
+    <p class="lede">Each one runs the same night simulation: 60 apartments, ten hand-written residents, the rest generated. What changes is the art style and how you get from the street into a room. The videos are real recordings; the buttons open the playable versions.</p>
+    <div class="protos">
+      <article class="proto">
+        <div class="phone"><video src="storyboard/video/a-dusk-realism.mp4" autoplay muted loop playsinline></video></div>
+        <span class="tag">Prototype A</span>
+        <h3>Dusk Realism</h3>
+        <ul>
+          <li>Soft gradients, light spilling onto brick, bloom around lamps</li>
+          <li>One continuous camera zoom from the street into the window</li>
+          <li>Closest to the "animated realistic" look you described</li>
+          <li>Most expensive to make: custom art per room</li>
+        </ul>
+        <a class="btn" href="prototypes/a-dusk-realism.html">Open prototype A</a>
+      </article>
+      <article class="proto">
+        <div class="phone"><video src="storyboard/video/b-lofi-pixel.mp4" autoplay muted loop playsinline></video></div>
+        <span class="tag">Prototype B</span>
+        <h3>Lo-fi Pixel</h3>
+        <ul>
+          <li>Same scene at quarter resolution, dithered to a 32-colour palette</li>
+          <li>Iris-wipe transition, like an old game cutting to a scene</li>
+          <li>Fits the lo-fi study-music crowd, and rain looks great in it</li>
+          <li>Cheapest art pipeline; easiest to grow to hundreds of rooms</li>
+        </ul>
+        <a class="btn" href="prototypes/b-lofi-pixel.html">Open prototype B</a>
+      </article>
+      <article class="proto">
+        <div class="phone"><video src="storyboard/video/c-paper-dollhouse.mp4" autoplay muted loop playsinline></video></div>
+        <span class="tag">Prototype C</span>
+        <h3>Paper Dollhouse</h3>
+        <ul>
+          <li>Flat cut-paper shapes with crisp shadows and paper grain</li>
+          <li>Tap a building and its front wall lifts off; every room plays at once</li>
+          <li>Best for spotting stories between neighbours</li>
+          <li>Less "voyeur", more storybook: warmer for younger players</li>
+        </ul>
+        <a class="btn" href="prototypes/c-paper-dollhouse.html">Open prototype C</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--deep)">
+  <div class="wrap">
+    <h2>Storyboard: one night on Elm Street</h2>
+    <p class="lede">The core loop, frame by frame, from prototype A on a phone. Scroll sideways.</p>
+    <div class="reel">
+      <figure><img src="storyboard/frames/01-dusk.jpg" alt="Street at dusk"><figcaption><b>7:15 PM, dusk</b>The sky is still orange. A few lights are on; most people aren't home yet.</figcaption></figure>
+      <figure><img src="storyboard/frames/02-lights-on.jpg" alt="Lights on"><figcaption><b>9:36 PM, lights on</b>The block fills in. Silhouettes drift behind curtains. Drag to pan the street.</figcaption></figure>
+      <figure><img src="storyboard/frames/03-tap-window.jpg" alt="Window highlighted"><figcaption><b>11:48 PM, a light comes on</b>Mara gets home from her shift. Tap her window.</figcaption></figure>
+      <figure><img src="storyboard/frames/04-zoom.jpg" alt="Camera zooming"><figcaption><b>The zoom</b>The camera glides in; the silhouette becomes a full room as you get closer.</figcaption></figure>
+      <figure><img src="storyboard/frames/05-room-cook.jpg" alt="Mara cooking"><figcaption><b>Watching</b>Mara makes ramen while the cat waits. Her caption changes as her night does.</figcaption></figure>
+      <figure><img src="storyboard/frames/06-room-3am.jpg" alt="Theo rocking baby"><figcaption><b>3:08 AM, the feeding</b>"Next window" hops to whoever is still up. Theo and the baby.</figcaption></figure>
+      <figure><img src="storyboard/frames/07-small-hours.jpg" alt="Mostly dark street"><figcaption><b>3:18 AM, the small hours</b>Most windows are dark. The few left on feel precious.</figcaption></figure>
+      <figure><img src="storyboard/frames/08-dawn-recap.jpg" alt="Dawn recap card"><figcaption><b>6:00 AM, dawn</b>A recap of who you kept company with, then another night.</figcaption></figure>
+    </div>
+    <div class="reel">
+      <figure><img src="storyboard/frames/b1-street.jpg" alt="Pixel street"><figcaption><b>B: the street</b>Pixel version of the same block.</figcaption></figure>
+      <figure><img src="storyboard/frames/b2-iris.jpg" alt="Iris transition"><figcaption><b>B: iris wipe</b>The scene closes in on the window, then opens on the room.</figcaption></figure>
+      <figure><img src="storyboard/frames/b3-room-party.jpg" alt="Party room"><figcaption><b>B: the Riveras' party</b>Party lights cycle through colours on the street too.</figcaption></figure>
+      <figure><img src="storyboard/frames/b4-room-guitar.jpg" alt="Guitar room"><figcaption><b>B: Sol, after the gig</b>Still playing at 1 a.m., for nobody.</figcaption></figure>
+      <figure><img src="storyboard/frames/c1-street.jpg" alt="Paper street"><figcaption><b>C: the street</b>Tap a whole building instead of a window.</figcaption></figure>
+      <figure><img src="storyboard/frames/c2-opening.jpg" alt="Facade lifting"><figcaption><b>C: opening up</b>The front wall fades away as the camera frames the building.</figcaption></figure>
+      <figure><img src="storyboard/frames/c3-dollhouse.jpg" alt="Dollhouse cutaway"><figcaption><b>C: the dollhouse</b>Every apartment, live, side by side.</figcaption></figure>
+      <figure><img src="storyboard/frames/c4-room-okafors.jpg" alt="Okafors dancing"><figcaption><b>C: the Okafors</b>Slow-dancing in the kitchen after 51 years.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>The baseline code</h2>
+    <p class="lede">Plain JavaScript modules on HTML canvas, no build step. The simulation knows nothing about drawing, so the art can be swapped (or the whole renderer moved to a game engine) without touching residents or schedules.</p>
+    <div class="arch">
+      <div class="mod"><code>residents.js</code><p>Content: buildings, the ten featured residents and their nightly schedules, name and routine pools for everyone else.</p></div>
+      <div class="mod"><code>sim.js</code><p>Builds the street from a seed and moves each apartment through its schedule. Lights fade on, fluorescents flicker, TVs shimmer.</p></div>
+      <div class="mod"><code>core.js</code><p>The night clock (7 PM to 6 AM, 1×, 10× or 60×), seeded randomness, easing and colour maths.</p></div>
+      <div class="mod"><code>render/room.js</code><p>Twelve activity scenes (cooking, reading, TV, desk, guitar, plants, dancing, sleeping, phone call, rocking a baby, painting, empty) with a lighting pass.</p></div>
+      <div class="mod"><code>render/building.js</code><p>Facades, windows, silhouettes, curtains, light spill, street lamps, the passing car, and tap targets.</p></div>
+      <div class="mod"><code>style.js · post.js</code><p>The three art styles as presets, plus pixel dithering, paper grain and vignette.</p></div>
+      <div class="mod"><code>main.js · hud.js</code><p>Camera, input, the three transitions, captions, and the dawn recap.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dawn">
+  <div class="wrap">
+    <h2>Questions before building the real thing</h2>
+    <div class="qs">
+      <div class="q"><h3>Which look and which way in?</h3><p>A, B, C, or a mix? For example, A's art with C's dollhouse view. The way you enter a room changes the whole feeling of the game.</p></div>
+      <div class="q"><h3>Where does it live?</h3><p>iPhone and Android, desktop (Steam), or the web? It decides between wrapping this web code (Capacitor) and rebuilding it in Godot or Unity.</p></div>
+      <div class="q"><h3>How passive is passive?</h3><p>Pure ambience, or light goals: a journal of residents, story threads across nights (does Mara ever talk to Sol?), little things to collect?</p></div>
+      <div class="q"><h3>Real time or fast night?</h3><p>Should the night follow your actual clock, so it's 11 p.m. in the game when it's 11 p.m. for you, or run as a short 10–15 minute session?</p></div>
+      <div class="q"><h3>How much sound?</h3><p>Rain, traffic, muffled music from each window, a lo-fi soundtrack? Audio could be half the coziness.</p></div>
+      <div class="q"><h3>Where's the line on privacy?</h3><p>People-watching can feel creepy. Do residents ever notice you, close curtains, or wave? Are some rooms always off-limits?</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band end">
+  <div class="wrap">
+    <h2>Run it yourself</h2>
+    <p>From the <code>small-hours</code> folder: <code>python3 -m http.server 8000</code>, then open <code>localhost:8000/app/</code>. Add <code>?style=pixel</code> or <code>?style=paper</code> to switch looks. Every resident and schedule lives in <code>app/src/residents.js</code>.</p>
+  </div>
+</footer>
