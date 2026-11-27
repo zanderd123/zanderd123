@@ -26,6 +26,7 @@ const CSS = `
 .tt-day{padding:8px 14px;pointer-events:auto}.tt-day b{font-size:17px;display:block;letter-spacing:-.01em}.tt-day span{font-size:12.5px;opacity:.7;display:flex;align-items:center;gap:6px}
 .tt-ctl{display:flex;gap:5px;padding:5px;align-items:center;pointer-events:auto;flex-wrap:wrap}
 .tt-clock{font-variant-numeric:tabular-nums;font-weight:800;padding:0 6px;font-size:14.5px;min-width:74px;text-align:center}
+.tt .tt-spot{background:#ff7a59;color:#fff;padding:0 13px}.tt .tt-spot:hover{background:#ff6a45}
 .tt-badge{background:#ff7a59;color:#fff;border-radius:999px;padding:1px 7px;font-size:11.5px}
 .tt-hint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 16px;font-size:13.5px;font-weight:700;white-space:nowrap;transition:opacity .6s}
 .tt-card{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;transition:.35s cubic-bezier(.2,.8,.2,1);width:min(430px,calc(100% - 24px));padding:14px 16px}
@@ -71,6 +72,7 @@ export function createUI(h) {
     <div class="tt-panel tt-day"><b>Tiny Town</b><span><i data-wicon></i><em data-day style="font-style:normal"></em></span></div>
     <div class="tt-panel tt-ctl">
       <span class="tt-clock"></span>
+      <button data-spot class="tt-spot">Spot it</button>
       <button data-sp="0" aria-label="Pause">${ICON.pause}</button>
       <button data-sp="1" aria-pressed="true">1×</button>
       <button data-sp="10" class="sp10">10×</button>
@@ -111,6 +113,7 @@ export function createUI(h) {
   const sp = $$('[data-sp]');
   sp.forEach((b) => (b.onclick = () => { sp.forEach((x) => x.setAttribute('aria-pressed', x === b)); h.onSpeed(+b.dataset.sp); }));
   $('[data-weather]').onclick = h.onWeather;
+  $('[data-spot]').onclick = h.onSpot;
   $('[data-journal]').onclick = () => ui.journal(true);
   $('[data-closej]').onclick = () => ui.journal(false);
   $('[data-close]').onclick = h.onClose;

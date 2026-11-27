@@ -3,6 +3,7 @@
 import { rng, rgb, mix, clamp, dayAt } from './core.js';
 import { L, FIX, SHOPS, shopOpen, lampsOn } from './sim.js';
 import { makePen, drawWalker, drawBird } from './figures.js';
+import { drawCarIso } from './cars.js';
 
 const D = 800, C30 = Math.cos(Math.PI / 6);
 const TOY = ['#ff9a8a', '#8ad0e8', '#ffd36a', '#b89aff', '#8ee0a8'];
@@ -130,19 +131,16 @@ export function createTown() {
       }
     }
     function car(c) {
-      const y0 = c.z * D - 50, y1 = c.z * D + 50, a = c.x - c.len / 2, b = c.x + c.len / 2;
-      if (b < x0 || a > x1) return;
-      const sh = P(c.x + 10, c.z * D + 20, 0); ctx.fillStyle = 'rgba(30,30,60,.22)'; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, c.len * 0.5 * V.s, 40 * V.s, 0.46, 0, 7); ctx.fill();
-      box(ctx, a, y0, b, y1, c.bus ? 150 : 42, c.color, 1 - day.dark * 0.5);
-      if (!c.bus) box(ctx, a + c.len * 0.25, y0 + 8, b - c.len * 0.2, y1 - 8, 76, night ? '#3a4458' : '#bfe2f4', 1);
-      else for (let k = 0; k < 5; k++) poly(ctx, [P(a + 30 + k * 95, y1, 80), P(a + 100 + k * 95, y1, 80), P(a + 100 + k * 95, y1, 130), P(a + 30 + k * 95, y1, 130)], night ? '#ffe8a0' : '#bfe2f4');
-      if (c.kind === 'taxi') box(ctx, c.x - 14, c.z * D - 10, c.x + 14, c.z * D + 10, 88, '#fff7c0', 1);
+      if (c.x + c.len / 2 < x0 || c.x - c.len / 2 > x1) return;
+      drawCarIso(ctx, P, c, V.s, night, t);
     }
     function tree(tx, ty) {
       const a = P(tx, ty, 0), b = P(tx, ty, 150);
       ctx.strokeStyle = '#7a5038'; ctx.lineWidth = 10 * V.s; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       const leaf = S.snow > 0.3 ? '#f2f6fb' : hour > 20 || hour < 7 ? '#2f6a4a' : '#5cc070';
+      ctx.globalAlpha = V.treeAlpha ?? 1;
       for (let k = 0; k < 4; k++) { const c = P(tx + cos(k * 1.6) * 40, ty + sin(k * 1.6) * 40, 210 + (k % 2) * 40); ctx.fillStyle = rgb(mix(leaf, k % 2 ? '#fff' : '#204030', 0.12)); ctx.beginPath(); ctx.arc(c.x + sin(t + k) * 1.5, c.y, 62 * V.s, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
     }
 
     // light
@@ -164,6 +162,13 @@ export function createTown() {
     let best = null, bd = 1e9;
     for (const p of S.peds) { const q = P(p.x, p.z * D, 0), k = V.s * 0.95; if (Math.abs(sx - q.x) < 30 * k + 14 && sy < q.y + 14 && sy > q.y - 120 * k - 14) { const d = Math.abs(sx - q.x); if (d < bd) { bd = d; best = p; } } }
     return best;
+  };
+  /** The x-range of a lane that's on screen, inside the given margins. */
+  V.visibleX = (z, m = { top: 0, bottom: 0, side: 0 }) => {
+    const y = z * D, ax = C30 * V.s, ay = 0.5 * V.s;
+    const bx = V.w / 2 + (-V.camX - (y - V.camY)) * ax, by = V.h / 2 + (-V.camX + (y - V.camY)) * ay;
+    let lo = Math.max(0, (m.side - bx) / ax, (m.top - by) / ay), hi = Math.min(L, (V.w - m.side - bx) / ax, (V.h - m.bottom - by) / ay);
+    return [lo, hi];
   };
   V.anchor = (p) => { const q = P(p.x, p.z * D, 0); return { x: q.x, y: q.y - (p.umbrella ? 150 : 120) * V.s * 0.95 * (p.kid ? 0.7 : 1) }; };
   return V;

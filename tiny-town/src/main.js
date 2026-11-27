@@ -5,9 +5,13 @@ import { createTown } from './render.js';
 import { tiltShift } from './post.js';
 import { createUI } from './ui.js';
 import { createAudio } from './audio.js';
+import { createSpotIt } from './spotit.js';
 import { load, save, wipe, forecast, momentFor, DAYS, MOMENTS, REGULAR_ENTRIES } from './journal.js';
 
 const START = 7, END = 26;
+// How much faster the street itself moves at each clock speed. Real 60× would turn
+// people into streaks, so motion speeds up less than the clock but clearly does.
+const STREET_SPEED = { 0: 0, 1: 1, 10: 3, 60: 7 };
 const fmtTime = (h) => { const h24 = Math.floor(h) % 24, m = Math.floor((h % 1) * 60); return `${((h24 + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h24 < 12 ? 'AM' : 'PM'}`; };
 
 export function boot() {
@@ -40,13 +44,21 @@ export function boot() {
     onNextDay: () => nextDay(),
     onBegin: () => { began = true; audio.start(); audio.resume(); ui.hint('Tap anyone. A gold star means something worth noticing.'); setTimeout(() => ui.hint(null), 7000); },
     onReset: () => { wipe(); location.reload(); },
+    onSpot: () => spot.open(),
   });
   ui.day(dayLabel(), S.weather); ui.sound(audio.sound, audio.music); ui.count(found(), total);
   ui.journal(undefined, state);
   if (state.day > 1 || found() > 0) { ui.setBeginLabel(`Continue · day ${state.day}`); ui.showReset(true); }
 
   // what's worth a sparkle: unmet regulars and moments not yet in the journal
+  const spot = createSpotIt({
+    S, V, audio, state, save, spawnPed,
+    onStart: () => { select(null); ui.journal(false); ui.hint(null); ui.el.style.visibility = 'hidden'; V.follow = null; V.zoom = 1; V.zoomBy(V.w < 600 ? 1.75 : 1.3); V.camY = 560; V.treeAlpha = 0.45; },
+    onEnd: () => { ui.el.style.visibility = 'visible'; V.treeAlpha = 1; },
+  });
+
   V.sparkle = (p) => {
+    if (spot.active || spot.locked) return false;
     if (!began) return false;
     if (p.regular && !state.regulars[p.regular]) return true;
     const m = momentFor(p, S);
@@ -96,6 +108,7 @@ export function boot() {
   canvas.addEventListener('pointermove', (e) => {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (spot.active || spot.locked) return;
     if (pinch && pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); V.zoomBy(d / pinch); pinch = d; return; }
     if (!drag) return;
     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.moved = true;
@@ -105,12 +118,13 @@ export function boot() {
     pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
     const d = drag; drag = null;
     if (!d || d.moved || e.type === 'pointercancel') return;
-    if (!began) return;
+    if (spot.active) { spot.tap(V.pick(S, e.clientX, e.clientY), e.clientX, e.clientY); return; }
+    if (spot.locked || !began) return;
     const p = V.pick(S, e.clientX, e.clientY);
     select(p && p !== sel ? p : p ? sel : null);
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); V.zoomBy(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (spot.active || spot.locked) return; V.zoomBy(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { ui.journal(false); select(null); }
     if (e.key === 'j' || e.key === 'J') ui.journal(!ui.el.querySelector('.tt-drawer').classList.contains('on'));
@@ -129,11 +143,15 @@ export function boot() {
   let last = performance.now(), lastLine = null, saveT = 0;
   function frame(now) {
     const rdt = Math.min(0.05, (now - last) / 1000); last = now;
-    const dt = ended ? rdt * 0.3 : speed === 0 ? 0 : rdt;
+    const mul = spot.active ? spot.crowdSpeed() : ended ? 0.3 : STREET_SPEED[speed] ?? 1;
+    const dt = rdt * mul;
     t += dt;
-    if (!ended && began) hour += (rdt * speed) / 60;
+    if (!ended && began && !spot.active) hour += (rdt * speed) / 60;
     if (hour >= END && !ended) { hour = END - 0.001; endDay(); }
-    updateStreet(S, hour, dt, t);
+    // substep so fast-forwarded people still stop at hydrants, benches and crosswalks
+    const steps = Math.max(1, Math.ceil(dt / 0.06));
+    for (let i = 0; i < steps; i++) updateStreet(S, hour, dt / steps, t - dt + (dt * (i + 1)) / steps);
+    spot.update(rdt);
     S.snow = clamp(S.snow + rdt * Math.max(speed, 1) * (S.weather === 'snow' ? 0.004 : -0.01));
     ui.clock(fmtTime(hour));
     if (sel) {
@@ -145,7 +163,7 @@ export function boot() {
     }
     ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
     V.render(ctx, S, t, hour, view.w, view.h);
-    tiltShift(ctx, canvas);
+    if (!spot.active && !spot.locked) tiltShift(ctx, canvas); // keep the whole street sharp while hunting
     audio.update({ hour, weather: S.weather, traffic: Math.min(1, S.cars.length / 6), dark: hour > 20 || hour < 6.5 ? 1 : 0, speed });
     saveT += rdt; if (saveT > 10 && began) { saveT = 0; state.hour = hour; save(state); }
     requestAnimationFrame(frame);
@@ -164,6 +182,7 @@ export function boot() {
     zoom: (z) => { V.zoom = 1; V.zoomBy(z); },
     cam: (x, y) => { V.camX = x; V.camY = y; },
     speed: (v) => { speed = v; ui.speed(v); },
-    S, state,
+    anchor: (p) => V.anchor(p), scale: () => V.s,
+    spot, S, state,
   };
 }

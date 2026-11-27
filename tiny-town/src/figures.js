@@ -75,6 +75,12 @@ export function drawWalker(pen, p, x, y, k, t) {
   const seated = p.act === 'sit' || p.act === 'cafe';
   const hipY = (seated ? -34 : -48) + bob;
 
+  const F = p.feat || {};
+  if (p.hold === 'suitcase') { // rolling behind, pulled by the back hand
+    pen.limb(-38, -34, -12, hipY - 4, 2, '#3a3a44');
+    pen.rect(-50, -36, 24, 32, '#ff6fa8'); pen.rect(-50, -24, 24, 3, '#d84a88');
+    pen.circle(-46, -2, 2.6, '#222'); pen.circle(-30, -2, 2.6, '#222');
+  }
   // legs
   const leg = (a, c) => {
     if (seated) { pen.limb(0, hipY, 22, hipY, 10, c); pen.limb(22, hipY, 24, -2, 9, c); pen.rect(20, -4, 12, 4, '#2a2420'); return; }
@@ -117,6 +123,7 @@ export function drawWalker(pen, p, x, y, k, t) {
   // torso (+ scarf / coat)
   const top = hipY - 34;
   pen.poly([-9, hipY + 2, -10, top + 6, -6, top, 7, top, 10, top + 6, 9, hipY + 2], L.top);
+  if (F.stripes) for (let i = 0; i < 4; i++) pen.rect(-9.5, top + 5 + i * 8, 19.5, 3, '#ffffff');
   if (p.scarf) pen.rect(-7, top - 2, 14, 6, '#c8403a');
   if (p.hold === 'mailbag') { pen.rect(-14, hipY - 20, 12, 16, '#6a4a2a'); pen.limb(-8, hipY - 20, 6, top, 2, '#4a3020'); }
   if (p.hold === 'briefcase') pen.rect(-2, hipY - 6, 16, 12, '#3a2a20');
@@ -131,10 +138,22 @@ export function drawWalker(pen, p, x, y, k, t) {
   if (H === 'curly') for (let i = 0; i < 4; i++) pen.circle(-7 + i * 4, hy - 7 + sin(i) * 2, 4, L.hair);
   if (p.hold === 'hat') { pen.rect(-11, hy - 9, 22, 3, '#3a2a28'); pen.rect(-6, hy - 16, 13, 8, '#3a2a28'); }
   if (pose === 'jog' && p.regular === 'headband') pen.rect(-9, hy - 6, 19, 3, '#fff');
+  if (F.hat === 'beanie') { pen.ellipse(0, hy - 7, 10.5, 8, 0, '#e0302a'); pen.rect(-10.5, hy - 5, 21, 4, '#b81e1a'); pen.circle(0, hy - 16, 3.5, '#f4f4ec'); }
+  if (F.hat === 'tophat') { pen.rect(-13, hy - 8, 26, 3, '#15151a'); pen.rect(-8, hy - 28, 16, 21, '#15151a'); pen.rect(-8, hy - 12, 16, 3, '#c8403a'); }
+  if (F.hat === 'cowboy') { pen.ellipse(0, hy - 7, 18, 3.5, 0, '#8a5a2a'); pen.poly([-8, hy - 7, -7, hy - 19, 0, hy - 16, 7, hy - 19, 8, hy - 7], '#a06a34'); }
+  if (F.hat === 'cap') { pen.ellipse(0, hy - 8, 10, 6.5, 0, '#2a62d0'); pen.rect(4, hy - 7, 12, 3, '#1e4aa8'); }
+  if (F.hat === 'party') { pen.poly([-7, hy - 8, 7, hy - 8, 0, hy - 30], '#ff5fb0'); pen.circle(0, hy - 31, 3.5, '#ffd34a'); pen.rect(-5, hy - 16, 10, 2, '#ffd34a'); }
+  if (F.headphones) { ctx.strokeStyle = '#ff5fb0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(1, hy - 1, 11, PI * 1.05, PI * 1.95); ctx.stroke(); pen.ellipse(-1, hy + 1, 4, 5.5, 0, '#ff5fb0'); }
   if (pen.mode === 'paint') { ctx.fillStyle = '#1a1420'; ctx.fillRect(6, hy - 2, 2, 2); }
 
+  if (p.hold === 'surfboard') { pen.ellipse(6, hipY - 18, 9, 50, 0.22, '#38b6e8'); pen.ellipse(6, hipY - 18, 2, 46, 0.22, '#ffffff'); }
   // front arm + held things
   const [hx, hyy] = arm(-swing * 0.8, L.top, true);
+  if (p.hold === 'flowers') {
+    for (const [dx, dy] of [[-4, -22], [3, -26], [8, -19]]) pen.limb(hx, hyy, hx + dx, hyy + dy, 1.6, '#3a8a3a');
+    for (const [dx, dy, c] of [[-4, -22, '#ff5f7a'], [3, -26, '#ffd34a'], [8, -19, '#b48aff'], [0, -18, '#ff9a3a']]) pen.circle(hx + dx, hyy + dy, 4.5, c);
+    pen.poly([hx - 6, hyy - 10, hx + 8, hyy - 10, hx + 3, hyy + 6, hx - 1, hyy + 6], '#f4efe6');
+  }
   if (p.hold === 'coffee') { pen.rect(hx - 3, hyy - 9, 7, 10, '#e8e0d0'); pen.rect(hx - 3, hyy - 6, 7, 3, '#8a5a3a'); }
   if (p.hold === 'phone') pen.rect(hx - 2, hyy - 6, 4, 8, '#222');
   if (p.hold === 'bag' && p.act !== 'drop') pen.poly([hx - 8, hyy, hx + 8, hyy, hx + 10, hyy + 20, hx - 10, hyy + 20], '#c8a878');
@@ -169,6 +188,7 @@ function drawDog(pen, p, x, y, k, t, hx, hy) {
   const c = p.dogColor;
   pen.limb(-12, -14, -12 - legs, 0, 4, c); pen.limb(10, -14, 10 + legs, 0, 4, c);
   pen.ellipse(0, -18, 17, 8, 0, c);
+  if (p.spots) for (const [sx, sy, r] of [[-8, -20, 2.6], [-1, -15, 2.2], [6, -21, 2.8], [11, -16, 2], [-12, -16, 1.8]]) pen.circle(sx, sy, r, '#15151a');
   pen.limb(-15, -20, -24, -28 + sin(t * 12) * 4, 3.5, c); // wagging tail
   const hx2 = sniff ? 20 : 18, hy2 = sniff ? -8 : -28;
   pen.ellipse(hx2, hy2, 8, 6.5, 0.3, c);

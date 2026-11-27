@@ -19,7 +19,8 @@ python3 -m http.server 8000   # open http://localhost:8000/
 | Scroll / pinch | Zoom |
 | Tap a person | See who they might be; **Follow** keeps them in view |
 | Gold star above someone | A regular you haven't met, or a moment you haven't noticed |
-| Pause · 1× · 10× · 60× | Clock speed (60× = a day in about 19 minutes) |
+| Pause · 1× · 10× · 60× | Clock speed (60× = a day in about 19 minutes). People and cars speed up too: 3× at 10×, 7× at 60×, so they stay watchable |
+| **Spot it** | 30-second mini-game, see below |
 | Weather button | Cycle clear → rain → snow |
 | Book button / `J` | Journal |
 | Note / speaker | Music / all sound |
@@ -37,12 +38,28 @@ python3 -m http.server 8000   # open http://localhost:8000/
   busker, someone making the bus, a wish in the fountain, sharing an umbrella...
 - Progress (day, journal, sound settings) is saved in the browser.
 
+## Spot It
+
+Press **Spot it** in the top bar. A Wanted card describes someone with a stand-out
+look (a red beanie, a top hat, a dalmatian, a surfboard, a pink suitcase, a yellow
+umbrella...). They walk onto the street among the crowd; tap them before they leave
+the screen.
+
+- 30 seconds; one target at a time, the next appears as soon as you find one.
+- A wrong tap, or letting the target walk off screen, costs 2 seconds.
+- Every find ramps it up: targets need 2 then 3 features to identify, decoys share
+  all but one of them, the crowd gets denser and faster, and targets cross quicker.
+- Your best score is saved. During a round the tilt-shift blur is off and trees are
+  see-through, so nobody is unfairly hidden.
+
 ## Code (`src/`)
 
 | File | Role |
 | --- | --- |
 | `sim.js` | The street: archetypes and their routines, regulars, café, park path, cars, the 14 bus, pigeons, weather |
 | `figures.js` | People (walk cycles, props), dogs, bikes, birds |
+| `cars.js` | Detailed vehicles: wheels with hubcaps, raked glass, pillars, doors, mirrors, lights, plates; taxi sign, delivery-van livery, bus with passengers |
+| `spotit.js` | The Spot It mini-game: targets, decoys, difficulty ramp, HUD, instructions and results |
 | `render.js` | Isometric renderer: buildings, park, fountain, pond, café tables, lighting, sparkles; pan/zoom/pick |
 | `post.js` | Tilt-shift blur (quarter-res) |
 | `journal.js` | Regulars & moments content, forecast, save/load |
