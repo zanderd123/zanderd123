@@ -137,8 +137,7 @@ export function createSpotIt({ S, V, audio, state, save, spawnPed, onStart, onEn
     if (G.spec.item && G.spec.item.id !== 'dalmatian' && p.hold === 'leash') p.hold = 'none';
     if (!G.spec.item && (p.hold === 'leash' || p.hold === 'stroller')) p.hold = 'none';
     dress(p, G.spec);
-    const span = lane.hi - lane.lo, cross = Math.max(5.5, 10 - G.level * 0.7);
-    p.speed = span / cross / G.crowdSpeed();
+    // the target walks at an ordinary pace for who they are, so speed never gives them away
     p.spotTarget = true; G.target = p; G.seen = false; G.targetT = 0;
     $('[data-desc]').textContent = describe(G.spec);
     portrait($('canvas'), p);
@@ -152,7 +151,8 @@ export function createSpotIt({ S, V, audio, state, save, spawnPed, onStart, onEn
     }
   }
 
-  G.crowdSpeed = () => Math.min(1.7, 1 + G.level * 0.08);
+  // Everyone moves at the street's 10× pace, nudging up a little with each find.
+  G.crowdSpeed = () => Math.min(3.6, 3 + G.level * 0.08);
 
   function float(x, y, text, color) { const f = document.createElement('div'); f.className = 'sp-float'; f.textContent = text; f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.color = color; document.body.appendChild(f); setTimeout(() => f.remove(), 950); }
 

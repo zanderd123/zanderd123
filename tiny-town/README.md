@@ -48,7 +48,9 @@ the screen.
 - 30 seconds; one target at a time, the next appears as soon as you find one.
 - A wrong tap, or letting the target walk off screen, costs 2 seconds.
 - Every find ramps it up: targets need 2 then 3 features to identify, decoys share
-  all but one of them, the crowd gets denser and faster, and targets cross quicker.
+  all but one of them, the crowd gets denser and a little faster.
+- The whole street moves at the 10× pace during a round, and the target walks at
+  the same speed as everyone else, so speed never gives them away.
 - Your best score is saved. During a round the tilt-shift blur is off and trees are
   see-through, so nobody is unfairly hidden.
 
