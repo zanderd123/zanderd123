@@ -1,0 +1,205 @@
+<title>Window Seat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and cozy: a seat by a window with tea
+   IDEA the page is a windowsill: warm interior wall around views of the street
+   PICTURE prototype A's window render full width, then four phones playing the real recordings
+   COLOUR warm plaster wall ground, deep cocoa ink, terracotta accent, window-frame cream
+   TYPE Fraunces display + Inter text
+   LAYOUT hero image with title in its sky; four prototype columns → two at 720px → one on phones */
+:root{color-scheme:light;--bg:#efe3d0;--card:#fbf5ea;--ink:#2e211c;--mute:#6e5a50;--acc:#c4553a;--line:#e0cfb6;--deep:#3a2620}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(40px,6vw,64px);color:#fff7ea}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
+h3{font-size:21px}
+p{margin:0 0 12px}
+.hero{position:relative;background:var(--deep)}
+.hero img{display:block;width:100%;height:auto;min-height:320px;object-fit:cover}
+.hero .t{position:absolute;left:max(6vw,24px);top:clamp(70px,8vw,110px);max-width:470px;background:rgba(40,24,22,.62);padding:18px 20px;border-radius:14px;backdrop-filter:blur(6px)}
+.hero .t p{color:#f2e4d0;font-size:17px;margin:10px 0 0}
+@media(max-width:700px){.hero .t{position:static;max-width:none;border-radius:0;padding:22px max(5vw,16px)}.hero img{min-height:0}}
+.lede{font-size:18px;color:var(--mute);max-width:760px}
+.protos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:26px}
+@media(max-width:1100px){.protos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.protos{grid-template-columns:minmax(0,1fr)}}
+.proto{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.phone{border-radius:26px;overflow:hidden;border:6px solid #2e211c;background:#000;aspect-ratio:390/844;width:min(100%,260px);margin:0 auto}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+.tag{font-size:13px;color:var(--acc);font-weight:600}
+.proto ul{margin:0;padding-left:18px;color:var(--mute);font-size:14.5px}
+.proto li{margin-bottom:4px}
+.btn{display:block;text-align:center;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;border-radius:999px;padding:11px 16px;margin-top:auto}
+.btn:hover{filter:brightness(1.08)}
+.sb{background:var(--deep);color:#f6eadb}
+.sb .lede{color:#d8c4b0}
+.row{margin-top:22px}
+.row h3{color:#fff7ea;margin-bottom:10px}
+.reel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(160px,1fr);gap:14px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.reel figure{margin:0;scroll-snap-align:start}
+.reel img{width:100%;border-radius:14px;display:block;border:1px solid rgba(255,240,220,.15)}
+.reel figcaption{font-size:14px;color:#d8c4b0;margin-top:8px;line-height:1.4}
+.reel figcaption b{display:block;color:#fff7ea;font-family:Fraunces,serif;font-size:16px;font-weight:600}
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:18px}
+.who{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.who b{font-family:Fraunces,serif;font-size:16px}
+.who p{font-size:14.5px;color:var(--mute);margin:4px 0 0}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:18px}
+.mod{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.4)}
+.mod code{color:var(--acc);font-size:14px;overflow-wrap:anywhere}
+.mod p{font-size:14.5px;color:var(--mute);margin:6px 0 0}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:760px){.qs{grid-template-columns:minmax(0,1fr)}}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.q h3{font-size:19px;margin-bottom:6px}
+.q p{font-size:15px;color:var(--mute);margin:0}
+.end{background:var(--acc);color:#fff}
+.end code{background:rgba(0,0,0,.15);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+</style>
+
+<header class="hero">
+  <img src="storyboard/frames/hero-a.jpg" alt="View from inside an apartment window at dusk, looking down at a street of shops with people walking past">
+  <div class="t">
+    <h1>Window Seat</h1>
+    <p>You're up in your apartment with a cup of tea. Below, the street goes about its day: dog walkers, a busker, a kid losing a balloon. You just watch.</p>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Four ways to look down at the street</h2>
+    <p class="lede">All four run the same street: fourteen kinds of passer-by on little routines, nine regulars who show up at the same time every day, cars, a bus, pigeons, rain and snow, and a clock from 7 AM to 2 AM. What changes is where you sit and what you do. The videos are real recordings.</p>
+    <div class="protos">
+      <article class="proto">
+        <div class="phone"><video src="storyboard/video/a-window-seat.mp4" autoplay muted loop playsinline></video></div>
+        <span class="tag">Prototype A</span>
+        <h3>Window Seat</h3>
+        <ul>
+          <li>First person from a 3rd-floor sill: plant, mug, sleeping cat, curtain</li>
+          <li>Perspective street, painterly light, fairy lights at night, rain on the glass</li>
+          <li>Tap anyone for a guess at their story; Follow keeps them in view</li>
+          <li>The coziest and most personal, and you can decorate the sill</li>
+        </ul>
+        <a class="btn" href="prototypes/a-window-seat.html">Open prototype A</a>
+      </article>
+      <article class="proto">
+        <div class="phone"><video src="storyboard/video/b-birds-eye.mp4" autoplay muted loop playsinline></video></div>
+        <span class="tag">Prototype B</span>
+        <h3>Bird's-Eye Pixel</h3>
+        <ul>
+          <li>Straight down from the 9th floor, as dithered pixel art</li>
+          <li>Umbrellas, rain ripples and pools of lamplight look great from above</li>
+          <li>Light goal: spot all nine regulars</li>
+          <li>Built for phones: the street runs top to bottom</li>
+        </ul>
+        <a class="btn" href="prototypes/b-birds-eye.html">Open prototype B</a>
+      </article>
+      <article class="proto">
+        <div class="phone"><video src="storyboard/video/c-tiny-town.mp4" autoplay muted loop playsinline></video></div>
+        <span class="tag">Prototype C</span>
+        <h3>Tiny Town</h3>
+        <ul>
+          <li>The block as an isometric miniature with tilt-shift blur</li>
+          <li>Bright toy colours; starts at 10× so the afternoon rolls into night</li>
+          <li>Easiest to grow: more blocks, a park, seasons</li>
+          <li>Less "my window", more "my little world"</li>
+        </ul>
+        <a class="btn" href="prototypes/c-tiny-town.html">Open prototype C</a>
+      </article>
+      <article class="proto">
+        <div class="phone"><video src="storyboard/video/d-sketchbook.mp4" autoplay muted loop playsinline></video></div>
+        <span class="tag">Prototype D</span>
+        <h3>Sketchbook</h3>
+        <ul>
+          <li>Ink and watercolour on a spiral notebook; the lines wobble like hand animation</li>
+          <li>Tap someone, press "Sketch them", and they're pinned into your book</li>
+          <li>A gentle collection loop with no fail state</li>
+          <li>Most distinctive look; cheapest to draw new characters for</li>
+        </ul>
+        <a class="btn" href="prototypes/d-sketchbook.html">Open prototype D</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band sb">
+  <div class="wrap">
+    <h2>Storyboard: a day at the window</h2>
+    <p class="lede">Four moments from each prototype on a phone. Scroll each row sideways.</p>
+    <div class="row"><h3>A · Window Seat</h3><div class="reel">
+      <figure><img src="storyboard/frames/a1-morning.jpg" alt=""><figcaption><b>7:45 AM</b>Biscuit and her human, right on time. A regular.</figcaption></figure>
+      <figure><img src="storyboard/frames/a2-rain-lunch.jpg" alt=""><figcaption><b>12:36 PM, rain</b>Umbrellas come out. Puddles on the road.</figcaption></figure>
+      <figure><img src="storyboard/frames/a3-busker.jpg" alt=""><figcaption><b>6:18 PM</b>Marguerite sets up with her guitar. People stop and drop coins.</figcaption></figure>
+      <figure><img src="storyboard/frames/a4-snow-night.jpg" alt=""><figcaption><b>11:12 PM, snow</b>Fairy lights on, the party crowd heads home.</figcaption></figure>
+    </div></div>
+    <div class="row"><h3>B · Bird's-Eye Pixel</h3><div class="reel">
+      <figure><img src="storyboard/frames/b1-rain-commute.jpg" alt=""><figcaption><b>8:21 AM, rain</b>Rush hour as a stream of umbrellas.</figcaption></figure>
+      <figure><img src="storyboard/frames/b2-regular.jpg" alt=""><figcaption><b>9:36 AM</b>Mr. Feld on his way to feed the pigeons. Regular spotted.</figcaption></figure>
+      <figure><img src="storyboard/frames/b3-noon.jpg" alt=""><figcaption><b>12:48 PM</b>Lunch crowd, a bus at the stop, the crosswalk busy.</figcaption></figure>
+      <figure><img src="storyboard/frames/b4-night.jpg" alt=""><figcaption><b>10:18 PM</b>The street becomes pools of lamplight.</figcaption></figure>
+    </div></div>
+    <div class="row"><h3>C · Tiny Town</h3><div class="reel">
+      <figure><img src="storyboard/frames/c1-afternoon.jpg" alt=""><figcaption><b>4:03 PM</b>Mia and her balloon. It might not make it home.</figcaption></figure>
+      <figure><img src="storyboard/frames/c2-dusk.jpg" alt=""><figcaption><b>7:28 PM</b>Time-lapse into dusk.</figcaption></figure>
+      <figure><img src="storyboard/frames/c3-night.jpg" alt=""><figcaption><b>9:57 PM</b>A couple deciding where to eat, for the fourth time.</figcaption></figure>
+      <figure><img src="storyboard/frames/c4-snow.jpg" alt=""><figcaption><b>1:22 PM, snow</b>The model town under a white blanket.</figcaption></figure>
+    </div></div>
+    <div class="row"><h3>D · Sketchbook</h3><div class="reel">
+      <figure><img src="storyboard/frames/d1-lunch.jpg" alt=""><figcaption><b>12:24 PM</b>Circle someone in red pencil.</figcaption></figure>
+      <figure><img src="storyboard/frames/d2-sketches.jpg" alt=""><figcaption><b>12:36 PM</b>Three quick sketches pinned to the page.</figcaption></figure>
+      <figure><img src="storyboard/frames/d3-evening.jpg" alt=""><figcaption><b>7:36 PM</b>An indigo wash for evening; Marguerite plays.</figcaption></figure>
+      <figure><img src="storyboard/frames/d4-rain.jpg" alt=""><figcaption><b>4:12 PM, rain</b>Pencil-stroke rain.</figcaption></figure>
+    </div></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Who walks past</h2>
+    <p class="lede">Every passer-by is an archetype with a routine: stops it makes along the block, small events that can happen, and captions that change with what they're doing.</p>
+    <div class="cast">
+      <div class="who"><b>Dog walkers</b><p>Stop at the hydrant while the dog reads the news.</p></div>
+      <div class="who"><b>Commuters</b><p>Buy a pretzel from Sal, tip the busker, or wait for the 14 bus and get on it.</p></div>
+      <div class="who"><b>Kids with balloons</b><p>Sometimes let go. The balloon floats off.</p></div>
+      <div class="who"><b>The phone pacer</b><p>Walks past, turns around mid-sentence, walks past again.</p></div>
+      <div class="who"><b>Groceries</b><p>The bag gives up. Oranges roll into the road.</p></div>
+      <div class="who"><b>A nice hat</b><p>Until the wind takes it and they chase it down the block.</p></div>
+      <div class="who"><b>Mr. Feld</b><p>Sits on his bench; the pigeons gather. Walkers scatter them.</p></div>
+      <div class="who"><b>Also</b><p>Joggers, couples, strollers, skaters, delivery bikes, the mail carrier, and a late-night party crowd that sings.</p></div>
+    </div>
+    <h2 style="margin-top:36px">The code</h2>
+    <p class="lede">Plain JavaScript modules on canvas, no build step. One simulation, four views.</p>
+    <div class="mods">
+      <div class="mod"><code>src/sim.js</code><p>The street in its own coordinates: archetypes, routines, regulars, cars that brake at the crosswalk, the bus, pigeons, weather.</p></div>
+      <div class="mod"><code>src/figures.js</code><p>People with walk cycles and props, dogs, bikes, cars; a "pen" draws them painted or in ink. Top-down sprites too.</p></div>
+      <div class="mod"><code>src/views/*.js</code><p>window, topdown, iso, sketch. Each turns street space into screen space its own way and handles picking.</p></div>
+      <div class="mod"><code>src/main.js · hud.js · post.js</code><p>Loop, input, selection, clock, weather; captions and bubbles; pixel dither, tilt-shift and paper grain.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:#e6d5bc">
+  <div class="wrap">
+    <h2>Questions before building it</h2>
+    <div class="qs">
+      <div class="q"><h3>Which seat?</h3><p>A, B, C or D, or a blend? For example, A's window with D's sketchbook as the thing you collect into.</p></div>
+      <div class="q"><h3>Is there anything to do?</h3><p>Pure ambience, or a light loop: spot regulars, sketch people, name them, notice small stories between them (do Lena and Ray ever break up)?</p></div>
+      <div class="q"><h3>Your apartment too?</h3><p>Should you be able to decorate the sill and room, adopt the cat, or see your reflection in the glass? That's a whole progression system.</p></div>
+      <div class="q"><h3>Real-world time and weather?</h3><p>Should it follow your actual clock, and maybe your real local weather, or run as its own compressed day?</p></div>
+      <div class="q"><h3>One street or a city?</h3><p>Stay on one block that you get to know deeply, or unlock other windows: a beach town, a snowy village, a Tokyo alley?</p></div>
+      <div class="q"><h3>Sound and platform?</h3><p>Street sounds and music are half the coziness. And is it phone-first, desktop (Steam, idle on a second monitor), or both?</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band end">
+  <div class="wrap">
+    <h2 style="margin-bottom:8px">Run it yourself</h2>
+    <p>From the <code>window-seat</code> folder: <code>python3 -m http.server 8000</code>, then open <code>localhost:8000</code>. The earlier Small Hours concept is still in <code>small-hours/</code>.</p>
+  </div>
+</footer>
