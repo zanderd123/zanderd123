@@ -577,6 +577,37 @@ details.numbers summary { cursor: pointer; color: var(--muted); font-weight: 800
 .badge-tile b { font-size: 0.82rem; line-height: 1.2; }
 .badge-tile small { font-size: 0.72rem; color: var(--muted); line-height: 1.3; }
 
+.bonus-banner { margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--gold, #ffd34d); color: #3d3200; font-weight: 800; text-align: center; animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
+.gc-why summary { cursor: pointer; font-weight: 800; color: var(--accent); min-height: 32px; display: flex; align-items: center; }
+.gc-why p { margin: 4px 0 0; color: var(--muted); line-height: 1.5; }
+.list-show { font-family: var(--display); font-weight: 700; font-size: 2.6rem; line-height: 1.15; min-height: 1.2em; color: var(--c-memory); text-align: center; }
+.word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; width: 100%; max-width: 420px; }
+.word-grid button { font: inherit; font-weight: 800; font-size: 1rem; padding: 10px 6px; min-height: 48px; border-radius: 12px; overflow-wrap: anywhere; }
+.word-grid button.found { background: var(--good); color: #fff; }
+.word-grid button.miss { background: var(--bad); color: #fff; }
+.word-grid button.missed { outline: 3px dashed var(--good); outline-offset: -3px; }
+.order-show { min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.order-card { display: flex; align-items: center; gap: 14px; animation: pop .3s cubic-bezier(.3,1.6,.5,1); }
+.oc-emo { font-size: 3.6rem; line-height: 1; }
+.oc-arrow { font-family: var(--display); font-size: 2rem; color: var(--muted); }
+.oc-text { margin: 0; font-weight: 800; font-size: 1.1rem; }
+.order-quiz { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.oq-q { margin: 0; text-align: center; font-family: var(--display); font-size: 1.25rem; }
+.oq-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.oq-opt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; min-height: 76px; font: inherit; font-weight: 800; border-radius: 14px; text-transform: capitalize; }
+.oq-emo { font-size: 2rem; line-height: 1.1; }
+.oq-opt.found { background: var(--good-soft); border-color: var(--good); }
+.oq-opt.miss { background: var(--bad-soft); border-color: var(--bad); }
+.oq-opt.missed { outline: 3px dashed var(--good); outline-offset: -3px; }
+.change-grid button { font-size: clamp(1.4rem, 7vw, 2.2rem); line-height: 1; background: var(--card); }
+.change-grid.showing button { background: var(--soft); }
+.change-grid button.found { background: var(--good-soft); border-color: var(--good); }
+.change-grid button.miss { background: var(--bad-soft); border-color: var(--bad); }
+.change-grid button.missed { outline: 3px dashed var(--good); outline-offset: -3px; background: var(--card); opacity: 1; }
+.nback-grid { max-width: 260px; }
+.nback-match { min-width: 180px; min-height: 56px; font-size: 1.2rem; touch-action: manipulation; }
+.nback-tally { min-height: 1.4em; }
+
 /* Test mode */
 .test-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .test-bar .lbl { font-family: var(--display); font-weight: 600; font-size: 1.1rem; }
@@ -2952,7 +2983,7 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
     ['challenge', '🧪', 'Deep thinker', 'Solve a Challenge of the Day', () => count(state.challenges, c => c.ok) >= 1],
     ['vault', '🔐', 'Safecracker', 'Solve a Puzzle Vault problem', () => count(state.vault, v => v.solved) >= 1],
     ['vault10', '🗝️', 'Vault keeper', 'Solve 10 Puzzle Vault problems', () => count(state.vault, v => v.solved) >= 10],
-    ['allgames', '🎮', 'All-rounder', 'Set a best score in all 9 games', () => new Set(Object.keys(state.bests).map(k => k.split('-')[0])).size >= 9],
+    ['allgames', '🎮', 'All-rounder', 'Set a best score in every game', () => new Set(Object.keys(state.bests).map(k => k.split('-')[0])).size >= ALL_GAMES.length],
     ['test', '📝', 'Test taker', 'Finish a practice test', () => state.tests.length >= 1],
     ['freeze', '🧊', 'Saved by the ice', 'Have a streak freeze keep your streak alive', () => Object.keys(state.frozen).length >= 1],
   ];
@@ -3738,22 +3769,55 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
   }
 
   const MEM = { easy: { n: 3, start: 3 }, medium: { n: 4, start: 4 }, hard: { n: 5, start: 5 }, expert: { n: 5, start: 7 } };
+  /* Memory rounds. Practice: five rounds whatever happens. Four or more perfect
+     unlocks bonus rounds that keep going until the first miss. Workout: a fixed
+     number of rounds. A miss steps the difficulty back one, so you stay in the zone. */
+  const MEM_BASE = 5, MEM_UNLOCK = 4, MEM_CAP = 40;
+  function memRounds(o) {
+    const r = { round: 0, passed: 0, basePassed: 0, bonus: false, over: false, fresh: false };
+    r.intro = o.rounds ? `${o.rounds} rounds.` : `${MEM_BASE} rounds, and misses don't end the game. Get ${MEM_UNLOCK} or more perfect to unlock bonus rounds that keep going until you miss.`;
+    r.more = () => {
+      if (o.rounds) return r.round < o.rounds;
+      if (r.over || r.round >= MEM_CAP) return false;
+      if (r.round < MEM_BASE) return true;
+      if (r.bonus) return true;
+      if (r.passed >= MEM_UNLOCK) { r.bonus = r.fresh = true; return true; }
+      return false;
+    };
+    r.start = () => { r.round++; };
+    r.result = ok => { if (ok) { r.passed++; if (!r.bonus) r.basePassed++; } else if (r.bonus) r.over = true; };
+    r.label = () => o.rounds ? `${r.round} of ${o.rounds}` : r.bonus ? `Bonus ${r.round - MEM_BASE}` : `${r.round} of ${MEM_BASE}`;
+    r.extra = () => r.bonus ? r.round - MEM_BASE - (r.over ? 1 : 0) : 0; // bonus rounds survived
+    r.banner = body => {
+      if (!r.fresh) return;
+      r.fresh = false;
+      const b = el('p', 'bonus-banner', `Bonus rounds unlocked! ${r.passed} of ${MEM_BASE} perfect. Keep going until you miss one.`);
+      body.appendChild(b); SFX.level(); burst(innerWidth / 2, innerHeight / 3, 40);
+    };
+    r.missText = () => r.bonus ? ' That ends the bonus run.' : '';
+    r.score = () => r.round ? r.passed / r.round : 0;
+    r.big = () => `${r.basePassed}/${o.rounds || MEM_BASE}${r.bonus ? ` +${r.extra()}` : ''}`;
+    r.note = what => `rounds right${r.bonus ? ` · ${r.extra()} bonus ${r.extra() === 1 ? 'round' : 'rounds'} survived` : !o.rounds && r.passed < MEM_UNLOCK ? ` · get ${MEM_UNLOCK} of ${MEM_BASE} to unlock bonus rounds` : ''}${what ? ' · ' + what : ''}`;
+    r.summary = noun => `${r.passed} of ${r.round} ${noun}${r.bonus ? ` (${r.extra()} bonus)` : ''}`;
+    return r;
+  }
   function MemoryGame(host, o) {
     const item = { cat: 'memory', diff: o.diff }, cfg = MEM[o.lvl];
     const g = gameShell(host, item, o.label);
     const api = { done: false, iv: 0, t: 0, key: () => false, stop() { clearInterval(api.iv); clearTimeout(api.t); } };
-    const maxRounds = o.rounds || 12, lives = o.rounds ? Infinity : 2;
-    let round = 0, passed = 0, fails = 0, span = cfg.start, longest = 0;
+    const R = memRounds(o);
+    let span = cfg.start, longest = 0;
     const t0 = Date.now();
     countIn(g.body, 'Remember the pattern',
-      `Some squares light up for a moment. Tap the same squares from memory. ${o.rounds ? `${o.rounds} rounds.` : 'Each perfect round adds a square. Two misses ends the game.'}`, nextRound, api, o.why);
+      `Some squares light up for a moment. Tap the same squares from memory. Each perfect round adds a square. ${R.intro}`, nextRound, api, o.why);
     function nextRound() {
-      if (round >= maxRounds || fails >= lives) return finish();
-      round++;
+      if (!R.more()) return finish();
+      R.start();
       g.body.textContent = '';
       const sc = el('div', 'scoreline');
-      [['Round', `${round}${o.rounds ? ' of ' + o.rounds : ''}`], ['Squares', span], ['Perfect', passed]].forEach(([l, v]) => { const x = el('span', ''); x.appendChild(document.createTextNode(l + ' ')); x.appendChild(el('b', '', String(v))); sc.appendChild(x); });
+      [['Round', R.label()], ['Squares', span], ['Perfect', R.passed]].forEach(([l, v]) => { const x = el('span', ''); x.appendChild(document.createTextNode(l + ' ')); x.appendChild(el('b', '', String(v))); sc.appendChild(x); });
       g.body.appendChild(sc);
+      R.banner(g.body);
       const status = el('p', 'note', 'Watch closely…');
       status.setAttribute('aria-live', 'polite');
       g.body.appendChild(status);
@@ -3782,17 +3846,17 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
         if (target.has(i)) {
           b.classList.add('found'); found++; tone(500 + 60 * found, .07, 'triangle', 0, .08);
           if (found === target.size) {
-            settled = true; passed++; longest = Math.max(longest, span);
+            settled = true; R.result(true); longest = Math.max(longest, span);
             status.textContent = pick(['Perfect!', 'Got them all!', 'Elephant memory!']);
             SFX.right();
             if (span < cfg.n * cfg.n - 2) span++;
             api.t = setTimeout(nextRound, 800);
           }
         } else {
-          settled = true; fails++;
+          settled = true; R.result(false); span = Math.max(cfg.start, span - 1);
           b.classList.add('miss');
           target.forEach(j => { if (!cells[j].classList.contains('found')) cells[j].classList.add('missed'); });
-          status.textContent = 'Not that one. The faded squares show where the rest were.';
+          status.textContent = 'Not that one. The faded squares show where the rest were.' + R.missText();
           SFX.wrong();
           cells.forEach(x => { x.disabled = true; });
           api.t = setTimeout(nextRound, 1600);
@@ -3802,9 +3866,9 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
     function finish() {
       api.done = true;
       g.body.textContent = '';
-      g.body.appendChild(el('div', 'big-count', `${passed}/${round}`));
-      g.body.appendChild(el('p', 'note', `perfect rounds${longest ? ` · longest pattern ${longest} squares` : ''}`));
-      o.onDone({ item, s: round ? passed / round : 0, secs: Math.round((Date.now() - t0) / 1000), summary: `${passed} of ${round} patterns`, best: [`memory-${o.diff}`, longest], after: g.after });
+      g.body.appendChild(el('div', 'big-count', R.big()));
+      g.body.appendChild(el('p', 'note', R.note(longest ? `longest pattern ${longest} squares` : '')));
+      o.onDone({ item, s: R.score(), secs: Math.round((Date.now() - t0) / 1000), summary: R.summary('patterns'), best: [`memory-${o.diff}`, longest], after: g.after });
     }
     return api;
   }
@@ -3902,17 +3966,18 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
     const item = { cat: 'memory', diff: o.diff };
     const g = gameShell(host, item, o.label);
     const api = { done: false, iv: 0, t: 0, key: () => false, stop() { clearInterval(api.iv); clearTimeout(api.t); } };
-    const maxRounds = o.rounds || 12, lives = o.rounds ? Infinity : 2;
+    const R = memRounds(o);
     const on = { expert: 360, hard: 430 }[o.lvl] || 560, off = { expert: 120, hard: 150 }[o.lvl] || 200;
-    let round = 0, passed = 0, fails = 0, len = SEQ_START[o.lvl], longest = 0;
+    let len = SEQ_START[o.lvl], longest = 0;
     const t0 = Date.now();
     countIn(g.body, 'Repeat the order',
-      `Squares light up one at a time. Tap them back in the same order. ${o.rounds ? `${o.rounds} rounds.` : 'Each perfect round adds one more. Two misses ends the game.'}`, nextRound, api, o.why);
+      `Squares light up one at a time. Tap them back in the same order. Each perfect round adds one more. ${R.intro}`, nextRound, api, o.why);
     function nextRound() {
-      if (round >= maxRounds || fails >= lives) return finish();
-      round++;
+      if (!R.more()) return finish();
+      R.start();
       g.body.textContent = '';
-      scoreLine(g.body, [['Round', `${round}${o.rounds ? ' of ' + o.rounds : ''}`], ['Length', len], ['Perfect', passed]]);
+      scoreLine(g.body, [['Round', R.label()], ['Length', len], ['Perfect', R.passed]]);
+      R.banner(g.body);
       const status = el('p', 'note', 'Watch the order…');
       status.setAttribute('aria-live', 'polite');
       g.body.appendChild(status);
@@ -3944,16 +4009,16 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
           b.classList.add('found'); tone(392 + i * 45, .12, 'triangle', 0, .08);
           setTimeout(() => b.classList.remove('found'), 220);
           if (pos === seq.length) {
-            settled = true; passed++; longest = Math.max(longest, len);
+            settled = true; R.result(true); longest = Math.max(longest, len);
             status.textContent = pick(['Perfect order!', 'Spot on!', 'Elephant memory!']);
             SFX.right();
             if (len < 10) len++;
             api.t = setTimeout(nextRound, 800);
           }
         } else {
-          settled = true; fails++;
+          settled = true; R.result(false); len = Math.max(SEQ_START[o.lvl], len - 1);
           b.classList.add('miss'); cells[seq[pos]].classList.add('missed');
-          status.textContent = `Not quite. Number ${pos + 1} in the order was the faded square.`;
+          status.textContent = `Not quite. Number ${pos + 1} in the order was the faded square.${R.missText()}`;
           SFX.wrong();
           cells.forEach(x => { x.disabled = true; });
           api.t = setTimeout(nextRound, 1700);
@@ -3963,9 +4028,9 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
     function finish() {
       api.done = true;
       g.body.textContent = '';
-      g.body.appendChild(el('div', 'big-count', `${passed}/${round}`));
-      g.body.appendChild(el('p', 'note', `perfect rounds${longest ? ` · longest sequence ${longest}` : ''}`));
-      o.onDone({ item, s: round ? passed / round : 0, secs: Math.round((Date.now() - t0) / 1000), summary: `${passed} of ${round} sequences`, best: [`sequence-${o.diff}`, longest], after: g.after });
+      g.body.appendChild(el('div', 'big-count', R.big()));
+      g.body.appendChild(el('p', 'note', R.note(longest ? `longest sequence ${longest}` : '')));
+      o.onDone({ item, s: R.score(), secs: Math.round((Date.now() - t0) / 1000), summary: R.summary('sequences'), best: [`sequence-${o.diff}`, longest], after: g.after });
     }
     return api;
   }
@@ -3976,17 +4041,18 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
     const item = { cat: 'memory', diff: o.diff }, back = o.lvl === 'hard' || o.lvl === 'expert';
     const g = gameShell(host, item, o.label);
     const api = { done: false, iv: 0, t: 0, key: () => false, stop() { clearInterval(api.iv); clearTimeout(api.t); } };
-    const maxRounds = o.rounds || 12, lives = o.rounds ? Infinity : 2, show = o.lvl === 'expert' ? 650 : back ? 750 : 850;
-    let round = 0, passed = 0, fails = 0, len = DIG_START[o.lvl], longest = 0, typing = null;
+    const R = memRounds(o), show = o.lvl === 'expert' ? 650 : back ? 750 : 850;
+    let len = DIG_START[o.lvl], longest = 0, typing = null;
     const t0 = Date.now();
     countIn(g.body, back ? 'Remember the numbers, then type them backwards' : 'Remember the numbers',
-      `Digits appear one at a time. When they stop, type them ${back ? 'in reverse order (last one first)' : 'in the same order'}. ${o.rounds ? `${o.rounds} rounds.` : 'Each perfect round adds a digit. Two misses ends the game.'}`, nextRound, api, o.why);
+      `Digits appear one at a time. When they stop, type them ${back ? 'in reverse order (last one first)' : 'in the same order'}. Each perfect round adds a digit. ${R.intro}`, nextRound, api, o.why);
     function nextRound() {
       typing = null;
-      if (round >= maxRounds || fails >= lives) return finish();
-      round++;
+      if (!R.more()) return finish();
+      R.start();
       g.body.textContent = '';
-      scoreLine(g.body, [['Round', `${round}${o.rounds ? ' of ' + o.rounds : ''}`], ['Digits', len], ['Perfect', passed]]);
+      scoreLine(g.body, [['Round', R.label()], ['Digits', len], ['Perfect', R.passed]]);
+      R.banner(g.body);
       const status = el('p', 'note', 'Watch…');
       status.setAttribute('aria-live', 'polite');
       const disp = el('div', 'digit-show', ' ');
@@ -4015,8 +4081,8 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
           if (typed.length < want.length) return;
           const ok = typed === want;
           typed = null; typing = null;
-          if (ok) { passed++; longest = Math.max(longest, len); box.className = 'answer-box good'; status.textContent = pick(['Perfect!', 'Every digit!', 'Elephant memory!']); SFX.right(); if (len < 12) len++; api.t = setTimeout(nextRound, 900); }
-          else { fails++; box.className = 'answer-box bad'; status.textContent = `It was ${want.split('').join(' ')}.`; SFX.wrong(); api.t = setTimeout(nextRound, 1900); }
+          if (ok) { R.result(true); longest = Math.max(longest, len); box.className = 'answer-box good'; status.textContent = pick(['Perfect!', 'Every digit!', 'Elephant memory!']); SFX.right(); if (len < 12) len++; api.t = setTimeout(nextRound, 900); }
+          else { R.result(false); len = Math.max(DIG_START[o.lvl], len - 1); box.className = 'answer-box bad'; status.textContent = `It was ${want.split('').join(' ')}.${R.missText()}`; SFX.wrong(); api.t = setTimeout(nextRound, 1900); }
         };
         ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].forEach(kk => {
           const b = el('button', 'press', kk); b.type = 'button';
@@ -4032,9 +4098,9 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
     function finish() {
       api.done = true;
       g.body.textContent = '';
-      g.body.appendChild(el('div', 'big-count', `${passed}/${round}`));
-      g.body.appendChild(el('p', 'note', `perfect rounds${longest ? ` · longest ${longest} digits${back ? ' backwards' : ''}` : ''}`));
-      o.onDone({ item, s: round ? passed / round : 0, secs: Math.round((Date.now() - t0) / 1000), summary: `${passed} of ${round} spans`, best: [`digits-${o.diff}`, longest], after: g.after });
+      g.body.appendChild(el('div', 'big-count', R.big()));
+      g.body.appendChild(el('p', 'note', R.note(longest ? `longest ${longest} digits${back ? ' backwards' : ''}` : '')));
+      o.onDone({ item, s: R.score(), secs: Math.round((Date.now() - t0) / 1000), summary: R.summary('spans'), best: [`digits-${o.diff}`, longest], after: g.after });
     }
     api.key = e => {
       if (!typing) return false;
@@ -4042,6 +4108,307 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
       if (e.key === 'Backspace') { typing('⌫'); return true; }
       return false;
     };
+    return api;
+  }
+
+  const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const memEnd = (g, R, what) => { g.body.textContent = ''; g.body.appendChild(el('div', 'big-count', R.big())); g.body.appendChild(el('p', 'note', R.note(what))); };
+
+  /* Memory: Shopping List (a list of words, then pick them out from look-alikes) */
+  const AISLES = [
+    ['apples', 'bananas', 'carrots', 'lemons', 'onions', 'grapes', 'spinach', 'peppers', 'pears', 'garlic', 'celery', 'mangoes'],
+    ['bread', 'bagels', 'muffins', 'croissants', 'rolls', 'pitta', 'crumpets', 'scones', 'tortillas', 'baguette', 'doughnuts', 'crackers'],
+    ['milk', 'butter', 'yoghurt', 'cheese', 'eggs', 'cream', 'custard', 'feta', 'margarine', 'mozzarella', 'kefir', 'ricotta'],
+    ['rice', 'pasta', 'flour', 'sugar', 'honey', 'jam', 'cereal', 'lentils', 'oats', 'noodles', 'vinegar', 'mustard'],
+    ['soap', 'shampoo', 'sponges', 'bin bags', 'batteries', 'candles', 'toothpaste', 'tissues', 'bleach', 'light bulbs', 'foil', 'matches'],
+    ['peas', 'pizza', 'ice cream', 'chips', 'fish fingers', 'sweetcorn', 'sorbet', 'waffles', 'berries', 'dumplings', 'prawns', 'ice lollies'],
+    ['tea', 'coffee', 'juice', 'cocoa', 'lemonade', 'cola', 'water', 'smoothies', 'cordial', 'iced tea', 'oat milk', 'ginger beer'],
+  ];
+  const LIST_START = { easy: 4, medium: 5, hard: 6, expert: 7 };
+  function ListGame(host, o) {
+    const item = { cat: 'memory', diff: o.diff };
+    const g = gameShell(host, item, o.label);
+    const api = { done: false, iv: 0, t: 0, key: () => false, stop() { clearInterval(api.iv); clearTimeout(api.t); } };
+    const R = memRounds(o), show = { expert: 850, hard: 1000 }[o.lvl] || 1200;
+    let len = LIST_START[o.lvl], longest = 0;
+    const t0 = Date.now();
+    countIn(g.body, 'Remember the shopping list',
+      `Items appear one at a time. Then tap every item that was on the list. The other choices come from the same aisles, so be sure. Each perfect list gets one item longer. ${R.intro}`, nextRound, api, o.why);
+    function nextRound() {
+      if (!R.more()) return finish();
+      R.start();
+      g.body.textContent = '';
+      scoreLine(g.body, [['Round', R.label()], ['Items', len], ['Perfect', R.passed]]);
+      R.banner(g.body);
+      const status = el('p', 'note', 'Read the list…'); status.setAttribute('aria-live', 'polite');
+      const disp = el('div', 'list-show', ' ');
+      g.body.append(status, disp);
+      // Targets and decoys come from the same aisles, so "it was a fruit" isn't enough.
+      const aisles = shuf(AISLES.map((_, i) => i)).slice(0, Math.min(AISLES.length, Math.max(2, Math.ceil(len / 2))));
+      const pool = shuf([].concat(...aisles.map(a => AISLES[a])));
+      const list = pool.slice(0, len), decoys = pool.slice(len, len * 2);
+      let k = 0;
+      const next = () => {
+        if (k >= list.length) return ask();
+        disp.textContent = list[k]; tone(520, .06, 'sine', 0, .05);
+        api.t = setTimeout(() => { disp.textContent = ' '; k++; api.t = setTimeout(next, 220); }, show);
+      };
+      api.t = setTimeout(next, 500);
+      function ask() {
+        disp.remove();
+        status.textContent = `Tap the ${len} items that were on the list.`;
+        const grid = el('div', 'word-grid');
+        let found = 0, settled = false;
+        const want = new Set(list);
+        shuf(list.concat(decoys)).forEach(w => {
+          const b = el('button', 'press', w); b.type = 'button';
+          b.addEventListener('click', () => {
+            if (settled || b.classList.contains('found')) return;
+            if (want.has(w)) {
+              b.classList.add('found'); found++; tone(500 + 50 * found, .07, 'triangle', 0, .08);
+              if (found === len) { settled = true; R.result(true); longest = Math.max(longest, len); status.textContent = pick(['Every item!', 'Nothing forgotten!', 'Elephant memory!']); SFX.right(); if (len < 9) len++; api.t = setTimeout(nextRound, 900); }
+            } else {
+              settled = true; R.result(false); len = Math.max(LIST_START[o.lvl], len - 1);
+              b.classList.add('miss');
+              grid.querySelectorAll('button').forEach(x => { x.disabled = true; if (want.has(x.textContent) && !x.classList.contains('found')) x.classList.add('missed'); });
+              status.textContent = `"${w}" wasn't on the list. The faded ones were.${R.missText()}`;
+              SFX.wrong();
+              api.t = setTimeout(nextRound, 2200);
+            }
+          });
+          grid.appendChild(b);
+        });
+        g.body.appendChild(grid);
+      }
+    }
+    function finish() {
+      api.done = true; memEnd(g, R, longest ? `longest list ${longest} items` : '');
+      o.onDone({ item, s: R.score(), secs: Math.round((Date.now() - t0) / 1000), summary: R.summary('lists'), best: [`list-${o.diff}`, longest], after: g.after });
+    }
+    return api;
+  }
+
+  /* Memory: Who Ordered What? (paired associates: animals and their orders) */
+  const DINERS = [['🦊', 'Fox'], ['🐻', 'Bear'], ['🐼', 'Panda'], ['🐨', 'Koala'], ['🐯', 'Tiger'], ['🦁', 'Lion'], ['🐸', 'Frog'], ['🐵', 'Monkey'], ['🐰', 'Rabbit'], ['🐱', 'Cat'], ['🐶', 'Dog'], ['🐷', 'Pig'], ['🐮', 'Cow'], ['🦉', 'Owl'], ['🐧', 'Penguin'], ['🦒', 'Giraffe']];
+  const DISHES = [['🍕', 'pizza'], ['🍔', 'a burger'], ['🌮', 'tacos'], ['🍣', 'sushi'], ['🍝', 'spaghetti'], ['🥗', 'a salad'], ['🍩', 'a doughnut'], ['🍦', 'ice cream'], ['🥞', 'pancakes'], ['🍜', 'noodles'], ['🥐', 'a croissant'], ['🍰', 'cake'], ['🥨', 'a pretzel'], ['🌭', 'a hot dog'], ['🍟', 'fries'], ['🥪', 'a sandwich'], ['🍪', 'a cookie'], ['🍉', 'watermelon']];
+  const ORDER_START = { easy: 3, medium: 3, hard: 4, expert: 5 };
+  function OrdersGame(host, o) {
+    const item = { cat: 'memory', diff: o.diff };
+    const g = gameShell(host, item, o.label);
+    const api = { done: false, iv: 0, t: 0, key: () => false, stop() { clearInterval(api.iv); clearTimeout(api.t); } };
+    const R = memRounds(o), show = { expert: 1500, hard: 1750 }[o.lvl] || 2000, both = o.lvl === 'hard' || o.lvl === 'expert';
+    let len = ORDER_START[o.lvl], longest = 0;
+    const t0 = Date.now();
+    countIn(g.body, 'Who ordered what?',
+      `Animals come into the café one by one and order something. Then answer questions about who ordered what${both ? ', both ways round' : ''}. Each perfect round adds a customer. ${R.intro}`, nextRound, api, o.why);
+    function nextRound() {
+      if (!R.more()) return finish();
+      R.start();
+      g.body.textContent = '';
+      scoreLine(g.body, [['Round', R.label()], ['Customers', len], ['Perfect', R.passed]]);
+      R.banner(g.body);
+      const status = el('p', 'note', 'Take their orders…'); status.setAttribute('aria-live', 'polite');
+      const stage = el('div', 'order-show');
+      g.body.append(status, stage);
+      const who = shuf(DINERS).slice(0, len), what = shuf(DISHES).slice(0, len);
+      let k = 0;
+      const next = () => {
+        stage.textContent = '';
+        if (k >= len) return quiz();
+        const card = el('div', 'order-card');
+        card.append(el('span', 'oc-emo', who[k][0]), el('span', 'oc-arrow', '→'), el('span', 'oc-emo', what[k][0]));
+        stage.append(card, el('p', 'oc-text', `${who[k][1]} ordered ${what[k][1]}.`));
+        tone(480 + k * 30, .07, 'sine', 0, .05);
+        api.t = setTimeout(() => { stage.textContent = ''; k++; api.t = setTimeout(next, 300); }, show);
+      };
+      api.t = setTimeout(next, 500);
+      function quiz() {
+        stage.remove();
+        // Every pair is asked once, in a new order; on Hard some are asked the other way round.
+        const qs = shuf(who.map((_, i) => ({ i, rev: both && Math.random() < 0.5 })));
+        let q = 0;
+        const box = el('div', 'order-quiz');
+        g.body.appendChild(box);
+        const ask = () => {
+          box.textContent = '';
+          if (q >= qs.length) { R.result(true); longest = Math.max(longest, len); status.textContent = pick(['Every order right!', 'Best waiter in town!', 'Elephant memory!']); SFX.right(); if (len < 10) len++; api.t = setTimeout(nextRound, 900); return; }
+          const { i, rev } = qs[q];
+          status.textContent = `Question ${q + 1} of ${qs.length}`;
+          const right = rev ? who[i] : what[i], from = rev ? who : what, extra = rev ? DINERS : DISHES;
+          box.appendChild(el('h3', 'oq-q', rev ? `Who ordered ${what[i][0]} ${what[i][1]}?` : `What did ${who[i][0]} ${who[i][1]} order?`));
+          // Choices come from this round's orders (plus others if there were fewer than four).
+          let opts = shuf(from.filter(x => x !== right)).slice(0, 3);
+          if (opts.length < 3) opts = opts.concat(shuf(extra.filter(x => !from.includes(x))).slice(0, 3 - opts.length));
+          const row = el('div', 'oq-opts');
+          shuf(opts.concat([right])).forEach(x => {
+            const b = el('button', 'press oq-opt'); b.type = 'button'; b.dataset.k = x[1];
+            b.append(el('span', 'oq-emo', x[0]), el('span', '', x[1].replace(/^an? /, '')));
+            b.addEventListener('click', () => {
+              row.querySelectorAll('button').forEach(y => { y.disabled = true; });
+              if (x === right) { b.classList.add('found'); tone(600, .08, 'triangle', 0, .08); q++; api.t = setTimeout(ask, 450); return; }
+              b.classList.add('miss');
+              [...row.children].find(y => y.dataset.k === right[1]).classList.add('missed');
+              R.result(false); len = Math.max(ORDER_START[o.lvl], len - 1);
+              status.textContent = `${who[i][1]} ordered ${what[i][1]}.${R.missText()}`;
+              SFX.wrong();
+              api.t = setTimeout(nextRound, 2200);
+            });
+            row.appendChild(b);
+          });
+          box.appendChild(row);
+        };
+        ask();
+      }
+    }
+    function finish() {
+      api.done = true; memEnd(g, R, longest ? `most customers ${longest}` : '');
+      o.onDone({ item, s: R.score(), secs: Math.round((Date.now() - t0) / 1000), summary: R.summary('rounds of orders'), best: [`orders-${o.diff}`, longest], after: g.after });
+    }
+    return api;
+  }
+
+  /* Memory: What Changed? (change detection in a scene) */
+  const THINGS = ['🍎', '🎈', '⚽', '🔑', '🎩', '🌵', '🚗', '⏰', '📚', '🎸', '🌻', '🐟', '☂️', '🧲', '🍄', '🐚', '🎁', '🧸', '✏️', '🔔', '⭐', '🍋', '🕶️', '🎲', '🧦', '🥕', '🪴', '🖍️'];
+  const CHANGE = { easy: { n: 3, start: 3, kinds: ['swap'] }, medium: { n: 4, start: 4, kinds: ['swap', 'add'] }, hard: { n: 4, start: 5, kinds: ['swap', 'add', 'remove', 'move'] }, expert: { n: 5, start: 6, kinds: ['swap', 'add', 'remove', 'move', 'trade'] } };
+  function ChangeGame(host, o) {
+    const item = { cat: 'memory', diff: o.diff }, cfg = CHANGE[o.lvl];
+    const g = gameShell(host, item, o.label);
+    const api = { done: false, iv: 0, t: 0, key: () => false, stop() { clearInterval(api.iv); clearTimeout(api.t); } };
+    const R = memRounds(o), cells = cfg.n * cfg.n;
+    let count = cfg.start, longest = 0;
+    const t0 = Date.now();
+    const kindsText = { swap: 'one thing swapped for another', add: 'something new added', remove: 'something taken away', move: 'something moved to a new spot', trade: 'two things trading places' };
+    countIn(g.body, 'What changed?',
+      `Study the board. It disappears for a moment, then comes back with one change: ${cfg.kinds.map(k => kindsText[k]).join(', ')}. Tap where the change is. Each right answer adds an object. ${R.intro}`, nextRound, api, o.why);
+    function nextRound() {
+      if (!R.more()) return finish();
+      R.start();
+      g.body.textContent = '';
+      scoreLine(g.body, [['Round', R.label()], ['Objects', count], ['Right', R.passed]]);
+      R.banner(g.body);
+      const status = el('p', 'note', 'Study the board…'); status.setAttribute('aria-live', 'polite');
+      const grid = el('div', 'mem-grid change-grid showing');
+      grid.style.gridTemplateColumns = `repeat(${cfg.n}, 1fr)`;
+      const btns = [];
+      for (let i = 0; i < cells; i++) { const b = el('button', 'press'); b.type = 'button'; b.disabled = true; grid.appendChild(b); btns.push(b); }
+      g.body.append(status, grid);
+      const spots = shuf(btns.map((_, i) => i)), pics = shuf(THINGS);
+      const before = new Array(cells).fill('');
+      spots.slice(0, count).forEach((c, j) => { before[c] = pics[j]; });
+      const after = before.slice(), used = spots.slice(0, count), empty = spots.slice(count);
+      const kind = pick(count < 2 ? cfg.kinds.filter(k => k !== 'trade') : cfg.kinds);
+      let hit = [], say = '';
+      const unused = pics.slice(count);
+      if (kind === 'swap') { const c = pick(used); after[c] = unused[0]; hit = [c]; say = `The ${before[c]} became ${after[c]}.`; }
+      if (kind === 'add') { const c = pick(empty); after[c] = unused[0]; hit = [c]; say = `The ${after[c]} was new.`; }
+      if (kind === 'remove') { const c = pick(used); after[c] = ''; hit = [c]; say = `The ${before[c]} disappeared from that spot.`; }
+      if (kind === 'move') { const a = pick(used), b = pick(empty); after[b] = before[a]; after[a] = ''; hit = [a, b]; say = `The ${before[a]} moved.`; }
+      if (kind === 'trade') { const [a, b] = shuf(used).slice(0, 2); after[a] = before[b]; after[b] = before[a]; hit = [a, b]; say = `The ${before[a]} and ${before[b]} swapped places.`; }
+      const paint = arr => btns.forEach((b, i) => { b.textContent = arr[i]; b.setAttribute('aria-label', arr[i] ? `Square ${i + 1}: ${arr[i]}` : `Square ${i + 1}: empty`); });
+      paint(before);
+      const look = o.lvl === 'expert' ? 900 + 260 * count : 1400 + 340 * count;
+      api.t = setTimeout(() => {
+        paint(new Array(cells).fill('')); status.textContent = '…';
+        api.t = setTimeout(() => {
+          paint(after); grid.classList.remove('showing');
+          status.textContent = 'One thing changed. Tap where.';
+          btns.forEach(b => { b.disabled = false; });
+        }, 900);
+      }, look);
+      let settled = false;
+      btns.forEach((b, i) => b.addEventListener('click', () => {
+        if (settled) return;
+        settled = true;
+        btns.forEach(x => { x.disabled = true; });
+        if (hit.includes(i)) {
+          R.result(true); longest = Math.max(longest, count);
+          hit.forEach(c => btns[c].classList.add('found'));
+          status.textContent = `${pick(['Spotted it!', 'Sharp eyes!', 'Elephant memory!'])} ${say}`;
+          SFX.right(); if (count < cells - 3) count++;
+          api.t = setTimeout(nextRound, 1300);
+        } else {
+          R.result(false); count = Math.max(cfg.start, count - 1);
+          b.classList.add('miss'); hit.forEach(c => btns[c].classList.add('missed'));
+          status.textContent = `Not that one. ${say}${R.missText()}`;
+          SFX.wrong();
+          api.t = setTimeout(nextRound, 2400);
+        }
+      }));
+    }
+    function finish() {
+      api.done = true; memEnd(g, R, longest ? `most objects ${longest}` : '');
+      o.onDone({ item, s: R.score(), secs: Math.round((Date.now() - t0) / 1000), summary: R.summary('changes spotted'), best: [`change-${o.diff}`, longest], after: g.after });
+    }
+    return api;
+  }
+
+  /* Memory: Look Back (position n-back) */
+  const NBACK = { easy: { n: 1, pace: 2400 }, medium: { n: 1, pace: 2200 }, hard: { n: 2, pace: 2100 }, expert: { n: 3, pace: 1900 } };
+  function NBackGame(host, o) {
+    const item = { cat: 'memory', diff: o.diff }, cfg = NBACK[o.lvl];
+    const g = gameShell(host, item, o.label);
+    const api = { done: false, iv: 0, t: 0, key: () => false, stop() { clearInterval(api.iv); clearTimeout(api.t); } };
+    const R = memRounds(o), TARGETS = 5, LIT = 650;
+    let n = cfg.n, best = 0, press = null;
+    const t0 = Date.now();
+    const back = k => (k === 1 ? 'the one before' : `${k} steps back`);
+    countIn(g.body, 'Look back',
+      `A square lights up every couple of seconds. Tap Match (or press the space bar) when it's in the same place as ${back(n)}. Catch at least ${TARGETS - 1} of the ${TARGETS} matches with no more than 2 wrong taps to pass, and the next round looks one further back. ${R.intro}`, nextRound, api, o.why);
+    function nextRound() {
+      if (!R.more()) return finish();
+      R.start();
+      g.body.textContent = '';
+      scoreLine(g.body, [['Round', R.label()], ['Look back', n], ['Passed', R.passed]]);
+      R.banner(g.body);
+      const status = el('p', 'note', `Match = same place as ${back(n)}.`); status.setAttribute('aria-live', 'polite');
+      const grid = el('div', 'mem-grid nback-grid showing');
+      grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+      const cells = [];
+      for (let i = 0; i < 9; i++) { const b = el('button', 'press'); b.type = 'button'; b.disabled = true; b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); grid.appendChild(b); cells.push(b); }
+      const match = el('button', 'press btn primary nback-match', 'Match'); match.type = 'button';
+      const tally = el('p', 'note nback-tally', ' ');
+      g.body.append(status, grid, match, tally);
+      // Exactly TARGETS matches; every other step avoids an accidental match.
+      const len = 12 + n + TARGETS, seq = [];
+      const tgt = new Set(shuf([...Array(len - n).keys()].map(i => i + n)).slice(0, TARGETS));
+      for (let i = 0; i < len; i++) {
+        if (tgt.has(i)) { seq.push(seq[i - n]); continue; }
+        let c; do { c = rnd(0, 8); } while (i >= n && c === seq[i - n]);
+        seq.push(c);
+      }
+      let i = -1, hits = 0, falses = 0, answered = false;
+      press = () => {
+        if (i < 0 || answered) return;
+        answered = true;
+        const ok = tgt.has(i);
+        if (ok) { hits++; tone(660, .07, 'triangle', 0, .07); } else { falses++; tone(200, .09, 'square', 0, .05); }
+        tapFlash(match, ok);
+      };
+      match.addEventListener('click', press);
+      const stepOn = () => {
+        i++;
+        if (i >= len) return endRound();
+        answered = false;
+        const c = cells[seq[i]];
+        c.classList.add('lit');
+        api.t = setTimeout(() => { c.classList.remove('lit'); api.t = setTimeout(stepOn, cfg.pace - LIT); }, LIT);
+      };
+      api.t = setTimeout(stepOn, 600);
+      function endRound() {
+        press = null; match.disabled = true;
+        const pass = hits >= TARGETS - 1 && falses <= 2;
+        R.result(pass);
+        tally.textContent = `Matches caught ${hits} of ${TARGETS} · wrong taps ${falses}`;
+        if (pass) { best = Math.max(best, n); status.textContent = n < 6 ? `Passed! Next round: look back ${n + 1}.` : 'Passed at the top level!'; SFX.right(); if (n < 6) n++; }
+        else { status.textContent = `Not this time.${n > 1 ? ` Next round: look back ${n - 1}.` : ''}${R.missText()}`; SFX.wrong(); n = Math.max(1, n - 1); }
+        api.t = setTimeout(nextRound, 2200);
+      }
+    }
+    function finish() {
+      api.done = true; press = null; memEnd(g, R, best ? `furthest look back ${best}` : '');
+      o.onDone({ item, s: R.score(), secs: Math.round((Date.now() - t0) / 1000), summary: R.summary('rounds passed'), best: [`nback-${o.diff}`, best], after: g.after });
+    }
+    api.key = e => { if (press && (e.key === ' ' || e.key === 'm' || e.key === 'M' || e.key === 'Enter')) { press(); return true; } return false; };
     return api;
   }
 
@@ -4365,6 +4732,22 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
         helps: 'Hold a string of digits in your head. Hard mode is backwards.',
         why: 'Trains verbal working memory, the mental notepad you use to hold a phone number or a total in your head. Digit span is a classic part of IQ tests. Backwards makes you hold and rearrange at the same time.',
         peanut: 'Number Span! Say the digits to yourself as they appear.' },
+      { id: 'list', name: 'Shopping List', run: ListGame, practice: {}, workout: { rounds: 3 }, best: d => `list-${d}`, unit: 'items',
+        helps: 'Learn a list of items, then pick them out from look-alikes.',
+        why: 'Trains verbal memory: taking in a list and finding it again later, like remembering what you came into the shop for. The decoys come from the same aisles, so you have to remember the exact item, not just the kind of thing. Saying the items to yourself, or making a little story from them, helps.',
+        peanut: 'Shopping List! Picture yourself putting each one in the trolley.' },
+      { id: 'orders', name: 'Who Ordered What?', run: OrdersGame, practice: {}, workout: { rounds: 3 }, best: d => `orders-${d}`, unit: 'customers',
+        helps: 'Remember which animal ordered which dish.',
+        why: 'Trains associative memory: tying two things together, like a name to a face or a word to its meaning. Paired-associate learning is one of the standard memory tests psychologists use. Linking each pair with a silly picture (a fox with pizza on its nose) makes it stick.',
+        peanut: 'Who Ordered What? Make a funny picture of each animal with its order.' },
+      { id: 'change', name: 'What Changed?', run: ChangeGame, practice: {}, workout: { rounds: 4 }, best: d => `change-${d}`, unit: 'objects',
+        helps: 'Study a board, then spot the one thing that changed.',
+        why: 'Trains visual short-term memory: how much of a scene you keep after looking away. Researchers measure visual memory with change-detection tasks like this one; most people hold about four objects at once, so grouping things into little clusters helps.',
+        peanut: 'What Changed? Take a mental photo of the board.' },
+      { id: 'nback', name: 'Look Back', run: NBackGame, practice: {}, workout: { rounds: 2 }, best: d => `nback-${d}`, unit: 'back',
+        helps: 'Spot when a square repeats the one from a few steps ago.',
+        why: 'Trains working-memory updating: keeping the last few positions in mind while constantly swapping in the newest. This is the n-back task, the most studied memory-training exercise. You will get better at it with practice; how far that spreads to everyday memory is still debated by researchers.',
+        peanut: 'Look Back! Keep a running list in your head and drop the oldest each time.' },
     ],
     speed: [
       { id: 'sums', name: 'Speed Maths', run: SpeedGame, practice: { secs: 60 }, workout: { secs: 45 }, best: d => `speed-${d}-60`, unit: 'sums',
@@ -4424,7 +4807,7 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
   const autoDiff = cat => { const v = state.rc[cat] || 1000; return v < 950 ? 'easy' : v < 1150 ? 'medium' : 'hard'; };
   function planWorkout() {
     const turn = dayIndex(todayKey) + ((state.workouts[todayKey] || {}).n || 0);
-    const gm = cat => GAMES[cat][((turn % 3) + 3) % 3];
+    const gm = cat => GAMES[cat][((turn % GAMES[cat].length) + GAMES[cat].length) % GAMES[cat].length];
     return [
       { kind: 'game', cat: 'speed', game: gm('speed'), name: `Warm-up: ${gm('speed').name}` },
       state.daily[todayKey] ? { kind: 'question', name: 'Bonus question' } : { kind: 'qotd', name: 'Question of the Day' },
@@ -6140,7 +6523,9 @@ perorate|verb|to sum up a speech grandly at its end|The barrister perorated for 
       head.appendChild(el('span', 'gc-best', `Best on ${DIFF_LABEL[state.prefs.diff]}: ${bestText(gm, state.prefs.diff)}`));
       c.appendChild(head);
       c.appendChild(el('p', 'helps', gm.helps));
-      c.appendChild(whyBox(gm.why));
+      const more = el('details', 'gc-why');
+      more.append(el('summary', '', 'How this helps your brain'), el('p', '', gm.why));
+      c.appendChild(more);
       const b = el('button', 'press btn primary', `Play ${gm.name}`);
       b.type = 'button';
       b.style.alignSelf = 'flex-start';

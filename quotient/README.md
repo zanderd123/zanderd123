@@ -23,9 +23,15 @@ A daily brain workout: one IQ-style question a day, plus unlimited practice.
   seconds (grid) are ignored as implausible. Peanut the elephant cheers,
   hints and reacts as you go.
 - **Practice**: as many questions as you like. Pick **Easy / Medium / Hard**
-  and a category, or Mixed. Nine timed games live here too, three per skill,
-  each with a short "How this helps your brain" note before you play:
-  - **Memory**: Pattern Grid, Sequence, Number Span
+  and a category, or Mixed. Thirteen games live here too, each with a short
+  "How this helps your brain" note before you play:
+  - **Memory**: Pattern Grid, Sequence, Number Span, Shopping List (a word
+    list, then pick it out from same-aisle decoys), Who Ordered What? (animals
+    and their orders: paired associates, asked both ways on Hard), What
+    Changed? (spot the swap, addition, removal, move or trade on a board) and
+    Look Back (position n-back). In Practice every memory game is five rounds
+    that misses don't end; 4 or more right unlocks bonus rounds that run until
+    the first miss, and a miss steps the difficulty down one
   - **Speed**: Speed Maths, Quick Compare, Symbol Match
   - **Focus**: Colour Clash, Arrow Flanker, Star Catch
 - **Test**: a 25-question, 20-minute practice test mixing every question
